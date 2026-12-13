@@ -50,8 +50,9 @@ internal fun ExtensionsScreen(
 
     val importSuccess = stringResource(R.string.extensions_import_success)
     val importError = stringResource(R.string.extensions_import_error)
-    val deleteSuccess = stringResource(R.string.extensions_delete_success)
-        val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
+        val deleteSuccess = stringResource(R.string.extensions_delete_success)
+    val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
+    val deleteError = stringResource(R.string.extensions_import_error)
     val deleteError = stringResource(R.string.extensions_import_error)
 
     val filePicker = rememberLauncherForActivityResult(
@@ -65,10 +66,11 @@ internal fun ExtensionsScreen(
 
                 extensions = manager.getInstalledExtensionDetails()
 
-                                            message = if (deleted) {
+                                                                        message = if (deleted) {
                                 deleteSuccess
                             } else {
                                 deleteError.format("Uninstallation failed")
+                            }
                             }
             }
         }
@@ -197,10 +199,10 @@ internal fun ExtensionsScreen(
 
                             extensions = manager.getInstalledExtensionDetails()
                             extensionToDelete = null
-                            message = if (deleted) {
+                                                        message = if (deleted) {
                                 deleteSuccess
                             } else {
-                                stringResource(R.string.extensions_import_error).format("Uninstallation failed")
+                                deleteError.format("Uninstallation failed")
                             }
                         }
                     },
