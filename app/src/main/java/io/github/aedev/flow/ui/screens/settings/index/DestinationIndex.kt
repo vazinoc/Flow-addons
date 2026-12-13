@@ -34,7 +34,8 @@ internal object DestinationIndex {
                 when (destination) {
                     in notOnTv -> SettingAvailability.NotOnTv
                     SettingsDestination.REMOTE_GUIDE -> SettingAvailability.TvOnly
-                    SettingsDestination.DISCORD_PRESENCE -> SettingAvailability.GithubOnly
+                    SettingsDestination.DISCORD_PRESENCE -> R.string.discord_customize_summary
+SettingsDestination.EXTENSIONS -> R.string.settings_extensions_summary
                     else -> SettingAvailability.Always
                 },
         )
