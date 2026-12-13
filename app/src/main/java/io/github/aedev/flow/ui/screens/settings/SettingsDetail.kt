@@ -23,6 +23,7 @@ import io.github.aedev.flow.ui.screens.settings.downloads.ChannelAutoDownloadScr
 import io.github.aedev.flow.ui.screens.settings.downloads.DownloadSettingsScreen
 import io.github.aedev.flow.ui.screens.settings.history.HistorySettingsScreen
 import io.github.aedev.flow.ui.screens.settings.integrations.IntegrationsScreen
+import io.github.aedev.flow.ui.screens.settings.integrations.ExtensionsScreen
 import io.github.aedev.flow.ui.screens.settings.localmedia.LocalMediaSettingsScreen
 import io.github.aedev.flow.ui.screens.settings.network.NetworkSettingsScreen
 import io.github.aedev.flow.ui.screens.settings.notifications.NotificationSettingsScreen
