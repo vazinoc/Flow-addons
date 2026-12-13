@@ -30,17 +30,19 @@ jobs:
             -keypass "$KEY_PASS" \
             -dname "CN=Flow Addons, OU=Developer, O=Flow Addons, L=Unknown, ST=Unknown, C=RU"
 
-          cat > signing/CREDENTIALS.txt <<EOF
-          KEY_ALIAS=flowaddons
-          STORE_PASSWORD=$STORE_PASS
-          KEY_PASSWORD=$KEY_PASS
-          EOF
+          echo "KEY_ALIAS=flowaddons" > signing/CREDENTIALS.txt
+          echo "STORE_PASSWORD=$STORE_PASS" >> signing/CREDENTIALS.txt
+          echo "KEY_PASSWORD=$KEY_PASS" >> signing/CREDENTIALS.txt
+
+          base64 -w 0 signing/flow-release.keystore > signing/KEYSTORE_BASE64.txt
+
+          sha256sum signing/flow-release.keystore > signing/SHA256.txt
 
           cd signing
-          sha256sum flow-release.keystore > SHA256.txt
           zip -j ../developer-signing-key.zip \
             flow-release.keystore \
             CREDENTIALS.txt \
+            KEYSTORE_BASE64.txt \
             SHA256.txt
 
       - name: Upload signing key
