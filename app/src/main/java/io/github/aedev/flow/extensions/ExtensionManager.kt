@@ -8,15 +8,12 @@ class ExtensionManager(context: Context) {
     private val extensionsDir = File(context.filesDir, "extensions")
 
     init {
-        if (!extensionsDir.exists()) {
-            extensionsDir.mkdirs()
-        }
+        extensionsDir.mkdirs()
     }
 
-    fun getInstalledExtensions(): List<String> {
-        return extensionsDir.listFiles()
+    fun getInstalledExtensions(): List<String> =
+        extensionsDir.listFiles()
             ?.filter { it.isDirectory }
             ?.map { it.name }
             ?: emptyList()
-    }
 }
