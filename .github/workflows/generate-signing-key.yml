@@ -1,0 +1,51 @@
+name: Generate Developer Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate signing key
+        run: |
+          mkdir -p signing
+
+          STORE_PASS=$(openssl rand -hex 16)
+          KEY_PASS=$(openssl rand -hex 16)
+
+          keytool -genkeypair \
+            -v \
+            -keystore signing/flow-release.keystore \
+            -storetype PKCS12 \
+            -alias flowaddons \
+            -keyalg RSA \
+            -keysize 4096 \
+            -validity 10000 \
+            -storepass "$STORE_PASS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=Flow Addons, OU=Developer, O=Flow Addons, L=Unknown, ST=Unknown, C=RU"
+
+          cat > signing/CREDENTIALS.txt <<EOF
+          KEY_ALIAS=flowaddons
+          STORE_PASSWORD=$STORE_PASS
+          KEY_PASSWORD=$KEY_PASS
+          EOF
+
+          cd signing
+          sha256sum flow-release.keystore > SHA256.txt
+          zip -j ../developer-signing-key.zip \
+            flow-release.keystore \
+            CREDENTIALS.txt \
+            SHA256.txt
+
+      - name: Upload signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-developer-signing-key
+          path: developer-signing-key.zip
+          retention-days: 1
