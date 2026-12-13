@@ -1,7 +1,22 @@
 package io.github.aedev.flow.extensions
 
-class ExtensionManager {
+import android.content.Context
+import java.io.File
+
+class ExtensionManager(context: Context) {
+
+    private val extensionsDir = File(context.filesDir, "extensions")
+
+    init {
+        if (!extensionsDir.exists()) {
+            extensionsDir.mkdirs()
+        }
+    }
+
     fun getInstalledExtensions(): List<String> {
-        return emptyList()
+        return extensionsDir.listFiles()
+            ?.filter { it.isDirectory }
+            ?.map { it.name }
+            ?: emptyList()
     }
 }
