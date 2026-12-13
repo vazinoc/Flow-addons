@@ -41,7 +41,9 @@ internal fun ExtensionsScreen(
     val manager = remember(context) { ExtensionManager(context) }
     val importer = remember(context) { ExtensionImporter(context) }
 
-    var extensions by remember { mutableStateOf(manager.getInstalledExtensions()) }
+    var extensions by remember {
+    mutableStateOf(manager.getInstalledExtensionDetails())
+}
     var extensionToDelete by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -59,7 +61,7 @@ internal fun ExtensionsScreen(
                     importer.install(uri)
                 }
 
-                extensions = manager.getInstalledExtensions()
+                extensions = manager.getInstalledExtensionDetails()
 
                 message = if (result.success) {
                     importSuccess
@@ -72,8 +74,8 @@ internal fun ExtensionsScreen(
 
     LaunchedEffect(Unit) {
         extensions = withContext(Dispatchers.IO) {
-            manager.getInstalledExtensions()
-        }
+    manager.getInstalledExtensionDetails()
+}
     }
 
     SettingsPage(
@@ -113,29 +115,40 @@ internal fun ExtensionsScreen(
                 key = "extensions.installed.group",
                 header = R.string.settings_extensions_title,
             ) {
-                extensions.forEach { extensionId ->
-                    row("extensions.$extensionId") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = extensionId,
-                                modifier = Modifier.weight(1f),
-                            )
+                extensions.forEach { extension ->
+    row("extensions.${extension.id}") {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text = extension.name)
 
-                            OutlinedButton(
-                                onClick = {
-                                    extensionToDelete = extensionId
-                                },
-                            ) {
-                                Text(stringResource(R.string.extensions_delete))
-                            }
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(
+                        R.string.extensions_version,
+                        extension.version,
+                    ),
+                )
+
+                Text(text = extension.id)
+            }
+
+            OutlinedButton(
+                onClick = {
+                    extensionToDelete = extension.id
+                },
+            ) {
+                Text(stringResource(R.string.extensions_delete))
+            }
+        }
+    }
+}
             }
         }
     }
@@ -159,7 +172,7 @@ internal fun ExtensionsScreen(
                                 manager.uninstall(extensionId)
                             }
 
-                            extensions = manager.getInstalledExtensions()
+                            extensions = manager.getInstalledExtensionDetails()
                             extensionToDelete = null
                             message = if (deleted) {
                                 deleteSuccess
