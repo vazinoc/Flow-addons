@@ -1,18 +1,198 @@
 package io.github.aedev.flow.ui.screens.settings.integrations
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
+import io.github.aedev.flow.extensions.ExtensionImporter
+import io.github.aedev.flow.extensions.ExtensionManager
 import io.github.aedev.flow.ui.components.settings.SettingsPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun ExtensionsScreen(
     onBack: (() -> Unit)?,
     highlight: String?,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val manager = remember(context) { ExtensionManager(context) }
+    val importer = remember(context) { ExtensionImporter(context) }
+
+    var extensions by remember { mutableStateOf(manager.getInstalledExtensions()) }
+    var extensionToDelete by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    val importSuccess = stringResource(R.string.extensions_import_success)
+    val importError = stringResource(R.string.extensions_import_error)
+    val deleteSuccess = stringResource(R.string.extensions_delete)
+    val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
+
+    val filePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    importer.install(uri)
+                }
+
+                extensions = manager.getInstalledExtensions()
+
+                message = if (result.success) {
+                    importSuccess
+                } else {
+                    importError.format(result.error ?: "Unknown error")
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        extensions = withContext(Dispatchers.IO) {
+            manager.getInstalledExtensions()
+        }
+    }
+
     SettingsPage(
         title = stringResource(R.string.settings_extensions_title),
         onBack = onBack,
         highlight = highlight,
-    ) {}
+    ) {
+        item("extensions.import") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = {
+                        filePicker.launch(arrayOf("*/*"))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.extensions_import))
+                }
+
+                Text(stringResource(R.string.extensions_empty_description))
+            }
+        }
+
+        if (extensions.isEmpty()) {
+            item("extensions.empty") {
+                Text(
+                    text = stringResource(R.string.extensions_empty),
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        } else {
+            group(
+                key = "extensions.installed.group",
+                header = R.string.settings_extensions_title,
+            ) {
+                extensions.forEach { extensionId ->
+                    row("extensions.$extensionId") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = extensionId,
+                                modifier = Modifier.weight(1f),
+                            )
+
+                            OutlinedButton(
+                                onClick = {
+                                    extensionToDelete = extensionId
+                                },
+                            ) {
+                                Text(stringResource(R.string.extensions_delete))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    extensionToDelete?.let { extensionId ->
+        AlertDialog(
+            onDismissRequest = {
+                extensionToDelete = null
+            },
+            title = {
+                Text(stringResource(R.string.extensions_delete))
+            },
+            text = {
+                Text(deleteConfirm)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            val deleted = withContext(Dispatchers.IO) {
+                                manager.uninstall(extensionId)
+                            }
+
+                            extensions = manager.getInstalledExtensions()
+                            extensionToDelete = null
+                            message = if (deleted) {
+                                deleteSuccess
+                            } else {
+                                "Uninstallation failed"
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.extensions_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        extensionToDelete = null
+                    },
+                ) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+
+    message?.let {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { message = null },
+            text = { Text(it) },
+            confirmButton = {
+                TextButton(onClick = { message = null }) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
+    }
 }
