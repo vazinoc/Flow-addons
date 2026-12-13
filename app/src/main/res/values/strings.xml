@@ -4751,7 +4751,7 @@
 <string name="settings_extensions_summary">Install and manage custom extensions</string>
 <string name="extensions_import">Install extension</string>
 <string name="extensions_empty">No extensions installed</string>
-<string name="extensions_empty_description">Import a .flowext file to add your first extension.</string>
+<string name="extensions_empty_description">Import a ZIP archive containing manifest.json to add your first extension.</string>
 <string name="extensions_enabled">Enabled</string>
 <string name="extensions_disabled">Disabled</string>
 <string name="extensions_delete">Uninstall</string>
