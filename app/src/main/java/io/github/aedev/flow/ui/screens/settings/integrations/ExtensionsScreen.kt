@@ -1,3 +1,4 @@
+```kotlin
 package io.github.aedev.flow.ui.screens.settings.integrations
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,16 +44,15 @@ internal fun ExtensionsScreen(
     val importer = remember(context) { ExtensionImporter(context) }
 
     var extensions by remember {
-    mutableStateOf(manager.getInstalledExtensionDetails())
-}
+        mutableStateOf(manager.getInstalledExtensionDetails())
+    }
     var extensionToDelete by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
     val importSuccess = stringResource(R.string.extensions_import_success)
     val importError = stringResource(R.string.extensions_import_error)
-        val deleteSuccess = stringResource(R.string.extensions_delete_success)
+    val deleteSuccess = stringResource(R.string.extensions_delete_success)
     val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
-    val deleteError = stringResource(R.string.extensions_import_error)
     val deleteError = stringResource(R.string.extensions_import_error)
 
     val filePicker = rememberLauncherForActivityResult(
@@ -64,22 +64,23 @@ internal fun ExtensionsScreen(
                     importer.install(uri)
                 }
 
-                extensions = manager.getInstalledExtensionDetails()
+                extensions = withContext(Dispatchers.IO) {
+                    manager.getInstalledExtensionDetails()
+                }
 
-                                                                        message = if (deleted) {
-                                deleteSuccess
-                            } else {
-                                deleteError.format("Uninstallation failed")
-                            }
-                            }
+                message = if (result.success) {
+                    importSuccess
+                } else {
+                    importError.format(result.error ?: "Unknown error")
+                }
             }
         }
     }
 
     LaunchedEffect(Unit) {
         extensions = withContext(Dispatchers.IO) {
-    manager.getInstalledExtensionDetails()
-}
+            manager.getInstalledExtensionDetails()
+        }
     }
 
     SettingsPage(
@@ -97,12 +98,12 @@ internal fun ExtensionsScreen(
                 Button(
                     onClick = {
                         filePicker.launch(
-    arrayOf(
-        "application/zip",
-        "application/x-zip-compressed",
-        "application/octet-stream",
-    ),
-)
+                            arrayOf(
+                                "application/zip",
+                                "application/x-zip-compressed",
+                                "application/octet-stream",
+                            ),
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -126,54 +127,58 @@ internal fun ExtensionsScreen(
                 header = R.string.settings_extensions_title,
             ) {
                 extensions.forEach { extension ->
-    row("extensions.${extension.id}") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(text = extension.name)
+                    row("extensions.${extension.id}") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(text = extension.name)
 
-                Text(
-                    text = stringResource(
-                        R.string.extensions_version,
-                        extension.version,
-                    ),
-                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.extensions_version,
+                                        extension.version,
+                                    ),
+                                )
 
-                Text(text = extension.id)
-            }
+                                Text(text = extension.id)
+                            }
 
-            Column(
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-) {
-    Switch(
-        checked = extension.enabled,
-        onCheckedChange = { enabled ->
-            val updated = manager.setEnabled(extension.id, enabled)
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Switch(
+                                    checked = extension.enabled,
+                                    onCheckedChange = { enabled ->
+                                        val updated = manager.setEnabled(
+                                            extension.id,
+                                            enabled,
+                                        )
 
-            if (updated) {
-                extensions = manager.getInstalledExtensionDetails()
-            }
-        },
-    )
+                                        if (updated) {
+                                            extensions =
+                                                manager.getInstalledExtensionDetails()
+                                        }
+                                    },
+                                )
 
-    OutlinedButton(
-        onClick = {
-            extensionToDelete = extension.id
-        },
-    ) {
-        Text(stringResource(R.string.extensions_delete))
-    }
-}
-        }
-    }
-}
+                                OutlinedButton(
+                                    onClick = {
+                                        extensionToDelete = extension.id
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.extensions_delete))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -197,9 +202,13 @@ internal fun ExtensionsScreen(
                                 manager.uninstall(extensionId)
                             }
 
-                            extensions = manager.getInstalledExtensionDetails()
+                            extensions = withContext(Dispatchers.IO) {
+                                manager.getInstalledExtensionDetails()
+                            }
+
                             extensionToDelete = null
-                                                        message = if (deleted) {
+
+                            message = if (deleted) {
                                 deleteSuccess
                             } else {
                                 deleteError.format("Uninstallation failed")
@@ -222,15 +231,24 @@ internal fun ExtensionsScreen(
         )
     }
 
-    message?.let {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { message = null },
-            text = { Text(it) },
+    message?.let { dialogMessage ->
+        AlertDialog(
+            onDismissRequest = {
+                message = null
+            },
+            text = {
+                Text(dialogMessage)
+            },
             confirmButton = {
-                TextButton(onClick = { message = null }) {
+                TextButton(
+                    onClick = {
+                        message = null
+                    },
+                ) {
                     Text(stringResource(android.R.string.ok))
                 }
             },
         )
     }
 }
+```
