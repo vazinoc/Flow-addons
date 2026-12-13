@@ -12,7 +12,7 @@ data class ExtensionImportResult(
     val error: String? = null
 )
 
-class ExtensionImporter(context: Context) {
+class ExtensionImporter(private val context: Context) {
 
     private val extensionsDir = File(context.filesDir, "extensions")
 
