@@ -1,6 +1,6 @@
 package io.github.aedev.flow.extensions
 
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.Closeable
@@ -17,7 +17,7 @@ class ExtensionRuntime(context: android.content.Context) : Closeable {
 
     private val loader = ExtensionLoader(context.applicationContext)
 
-    private val dispatcher: CoroutineDispatcher =
+    private val dispatcher: ExecutorCoroutineDispatcher =
         Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "Flow-ExtensionRuntime")
         }.asCoroutineDispatcher()
