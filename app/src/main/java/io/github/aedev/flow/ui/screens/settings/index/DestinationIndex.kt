@@ -31,11 +31,10 @@ internal object DestinationIndex {
             summary = summaryOf(destination),
             keywords = if (destination == SettingsDestination.EQUALIZER) R.string.eq_settings_keywords else null,
             availability =
-                when (destination) {
+                                                when (destination) {
                     in notOnTv -> SettingAvailability.NotOnTv
                     SettingsDestination.REMOTE_GUIDE -> SettingAvailability.TvOnly
-                    SettingsDestination.DISCORD_PRESENCE -> R.string.discord_customize_summary
-SettingsDestination.EXTENSIONS -> R.string.settings_extensions_summary
+                    SettingsDestination.DISCORD_PRESENCE -> SettingAvailability.GithubOnly
                     else -> SettingAvailability.Always
                 },
         )
@@ -88,6 +87,7 @@ SettingsDestination.EXTENSIONS -> R.string.settings_extensions_summary
             SettingsDestination.INTEGRATIONS -> R.string.settings_integrations_summary
             SettingsDestination.SCROBBLING -> R.string.scrobbling_summary
             SettingsDestination.DISCORD_PRESENCE -> R.string.discord_customize_summary
+            SettingsDestination.EXTENSIONS -> R.string.settings_extensions_summary
             SettingsDestination.BACKUP -> R.string.settings_backup_summary
             SettingsDestination.SYNC -> R.string.sync_devices_summary
             SettingsDestination.PROFILES -> R.string.profiles_summary
