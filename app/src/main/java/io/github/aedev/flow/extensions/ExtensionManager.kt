@@ -8,6 +8,7 @@ data class InstalledExtension(
     val id: String,
     val name: String,
     val version: String,
+    val enabled: Boolean,
 )
 
 class ExtensionManager(context: Context) {
@@ -38,10 +39,11 @@ class ExtensionManager(context: Context) {
                     val manifest = JSONObject(manifestFile.readText())
 
                     InstalledExtension(
-                        id = directory.name,
-                        name = manifest.getString("name"),
-                        version = manifest.getString("version"),
-                    )
+    id = directory.name,
+    name = manifest.getString("name"),
+    version = manifest.getString("version"),
+    enabled = isEnabled(directory.name),
+)
                 }.getOrNull()
             }
             ?.sortedBy { it.name.lowercase() }
