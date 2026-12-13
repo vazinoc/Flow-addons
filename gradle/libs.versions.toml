@@ -17,6 +17,7 @@ hilt = "2.60.1"
 hiltNavigationCompose = "1.4.0"
 okhttp = "5.4.0"
 quackjs = "0.1.4"
+quickjs = "0.9.3"
 ktor = "3.5.2"
 kotlinxSerialization = "1.11.0"
 gson = "2.14.0"
@@ -87,6 +88,7 @@ hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-comp
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 quackjs = { group = "com.github.MetrolistGroup.quackjs", name = "quackjs", version.ref = "quackjs" }
+quickjs-android = { group = "app.cash.quickjs", name = "quickjs-android", version.ref = "quickjs" }
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
