@@ -92,7 +92,13 @@ internal fun ExtensionsScreen(
             ) {
                 Button(
                     onClick = {
-                        filePicker.launch(arrayOf("*/*"))
+                        filePicker.launch(
+    arrayOf(
+        "application/zip",
+        "application/x-zip-compressed",
+        "application/octet-stream",
+    ),
+)
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
