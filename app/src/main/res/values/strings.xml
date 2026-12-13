@@ -4755,6 +4755,7 @@
 <string name="extensions_enabled">Enabled</string>
 <string name="extensions_disabled">Disabled</string>
 <string name="extensions_delete">Uninstall</string>
+<string name="extensions_delete_success">Extension uninstalled</string>
 <string name="extensions_delete_confirm">Uninstall this extension?</string>
 <string name="extensions_import_success">Extension installed</string>
 <string name="extensions_import_error">Installation failed: %1$s</string>
