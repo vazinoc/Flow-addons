@@ -151,21 +151,16 @@ internal fun SettingsDetail(
             TopicPreferencesScreen(onBack = onBack, highlight = target.highlight, tab = target.tab)
         }
 
-        SettingsDestination.INTEGRATIONS -> {
-    IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-}
-SettingsDestination.EXTENSIONS -> {
-    ExtensionsScreen(
-        onBack = onBack,
-        highlight = target.highlight,
-    )
-}
+                SettingsDestination.INTEGRATIONS -> {
+            IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
+        }
+
         SettingsDestination.EXTENSIONS -> {
-    ExtensionsScreen(
-        onBack = onBack,
-        highlight = target.highlight,
-    )
-}
+            ExtensionsScreen(
+                onBack = onBack,
+                highlight = target.highlight,
+            )
+        }
 
         SettingsDestination.SCROBBLING -> {
             ScrobblingScreen(onBack = onBack, highlight = target.highlight)
