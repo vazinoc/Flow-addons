@@ -1,4 +1,3 @@
-```kotlin
 package io.github.aedev.flow.ui.screens.settings.integrations
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -251,4 +250,3 @@ internal fun ExtensionsScreen(
         )
     }
 }
-```
