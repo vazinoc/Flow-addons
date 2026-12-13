@@ -152,8 +152,14 @@ internal fun SettingsDetail(
         }
 
         SettingsDestination.INTEGRATIONS -> {
-            IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
-        }
+    IntegrationsScreen(onBack = onBack, highlight = target.highlight, onNavigate = onNavigate)
+}
+SettingsDestination.EXTENSIONS -> {
+    ExtensionsScreen(
+        onBack = onBack,
+        highlight = target.highlight,
+    )
+}
         SettingsDestination.EXTENSIONS -> {
     ExtensionsScreen(
         onBack = onBack,
