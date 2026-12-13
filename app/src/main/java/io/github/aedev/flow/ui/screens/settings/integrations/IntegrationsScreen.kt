@@ -87,11 +87,17 @@ internal fun IntegrationsScreen(
             onEditUserId = { dialog = IntegrationsDialog.USER_ID },
             onPickColour = { colourCategory = it },
         )
-        group(key = "integrations.scrobbling.group", header = R.string.scrobbling_title) {
+                group(key = "integrations.scrobbling.group", header = R.string.scrobbling_title) {
             nav(
                 DestinationIndex.entry(SettingsDestination.SCROBBLING),
                 icon = Icons.Outlined.GraphicEq,
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.SCROBBLING)) },
+            )
+        }
+        group(key = "integrations.extensions.group", header = R.string.settings_extensions_title) {
+            nav(
+                DestinationIndex.entry(SettingsDestination.EXTENSIONS),
+                onClick = { onNavigate(SettingsTarget(SettingsDestination.EXTENSIONS)) },
             )
         }
         group(key = "integrations.dearrow.group", header = R.string.player_settings_dearrow) {
