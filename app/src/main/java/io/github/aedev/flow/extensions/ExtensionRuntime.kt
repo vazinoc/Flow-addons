@@ -41,9 +41,11 @@ class ExtensionRuntime(context: android.content.Context) : Closeable {
 
                     is ExtensionLoadResult.Success -> {
                         val extension = loadResult.extension
-                        val engine = ExtensionEngine()
+                                                val engine = ExtensionEngine()
 
                         try {
+                            engine.installApi(FlowExtensionApiImpl())
+
                             val result = engine.evaluate(extension.source)
 
                             runningExtensions[extension.id] = engine
