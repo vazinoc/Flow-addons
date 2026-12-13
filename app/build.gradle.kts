@@ -366,7 +366,10 @@ dependencies {
     implementation(libs.okhttp)
 
     // The player script's signature and n functions, run without a WebView or JS engine
-    implementation(libs.quackjs)
+implementation(libs.quackjs)
+
+// JavaScript engine for user extensions
+implementation(libs.quickjs.android)
 
     // Ktor (Managed in libs.versions.toml)
     implementation(libs.ktor.client.core)
