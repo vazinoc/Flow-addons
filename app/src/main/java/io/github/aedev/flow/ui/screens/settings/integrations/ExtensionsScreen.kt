@@ -51,7 +51,8 @@ internal fun ExtensionsScreen(
     val importSuccess = stringResource(R.string.extensions_import_success)
     val importError = stringResource(R.string.extensions_import_error)
     val deleteSuccess = stringResource(R.string.extensions_delete_success)
-    val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
+        val deleteConfirm = stringResource(R.string.extensions_delete_confirm)
+    val deleteError = stringResource(R.string.extensions_import_error)
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -64,11 +65,11 @@ internal fun ExtensionsScreen(
 
                 extensions = manager.getInstalledExtensionDetails()
 
-                message = if (result.success) {
-                    importSuccess
-                } else {
-                    importError.format(result.error ?: "Unknown error")
-                }
+                                            message = if (deleted) {
+                                deleteSuccess
+                            } else {
+                                deleteError.format("Uninstallation failed")
+                            }
             }
         }
     }
